@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Talk</title>
+<style>
+  body { font-family: 'Poppins', sans-serif; background-color: #E0F7FA; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; }
+  .container { max-width: 1080px; width: 90%; margin-top: 30px; background:#ffffff; border-radius:15px; padding:30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);}
+  #question { font-size: 20px; font-weight:bold; color:#333; white-space: pre-wrap; line-height:1.6; }
+  .btn { display:block; width:100%; font-size:18px; font-weight:bold; color:white; border:none; border-radius:8px; padding:10px; margin:6px 0; cursor:pointer; transition:0.3s; }
+  .btn:hover { opacity:0.9; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="question">กดปุ่มเพื่อสุ่มคำถาม</div>
+
+  <button class="btn" id="btnAll" style="background:#FF6B6B;">สุ่มทุกระดับ</button>
+  <button class="btn" id="btn1" style="background:#4D96FF;">เบา ๆ เปิดใจ</button>
+  <button class="btn" id="btn2" style="background:#00C49A;">เข้าใจลึก</button>
+  <button class="btn" id="btn3" style="background:#FFB74D;">เปราะบาง</button>
+  <button class="btn" id="btn4" style="background:#BA68C8;">อนาคต/เติบโต</button>
+  <button class="btn" id="btn5" style="background:#FF4081;">ลึกสุดหัวใจ</button>
+  <button class="btn" id="btnReset" style="background:#FF8787;">รีเซ็ตคำถาม</button>
+</div>
+
+<script>
+// --- คลังคำถาม ---
+const questions = {
+  1: [
+    "1. ช่วงนี้มีอะไรเล็ก ๆ ที่ทำให้คุณยิ้มได้โดยที่ฉันอาจไม่รู้บ้าง?",
+    "2. อะไรคือสิ่งเล็กน้อยที่คุณชอบเกี่ยวกับเราที่สุด?",
+    "3. ถ้าให้ใช้สามคำอธิบายความสัมพันธ์ของเราในตอนนี้ คุณจะใช้คำว่าอะไร?",
+    "4. มีอะไรไหมที่คุณอยากให้เราทำด้วยกันบ่อยขึ้น?",
+    "5. อะไรคือช่วงเวลาที่คุณรู้สึกสบายใจที่สุดเมื่ออยู่กับฉัน?",
+    "6. คุณคิดว่าฉันเข้าใจคุณในแบบที่คนอื่นไม่เข้าใจยังไงบ้าง?",
+    "7. สิ่งเล็ก ๆ ที่คุณทำให้ฉันแล้วภูมิใจที่สุดคืออะไร?",
+    "8. คุณจำได้ไหมว่าตอนไหนที่เริ่มรู้สึกว่า เราสำคัญสำหรับคุณ?",
+    "9. ถ้าวันนี้ต้องขอบคุณฉันเรื่องหนึ่ง คุณจะขอบคุณเรื่องอะไร?",
+    "10. คุณคิดว่าความรักของเรามีพลังพิเศษตรงไหน?"
+  ],
+  2: [
+    "11. คุณรู้สึกว่าความรักทำให้คุณเป็นคนแบบไหน?",
+    "12. เวลาคุณเครียดหรือไม่โอเค คุณอยากให้คนรักพูดอะไร หรือไม่พูดอะไร?",
+    "13. มีอะไรในอดีตที่ยังส่งผลต่อวิธีที่คุณรักในตอนนี้ไหม?",
+    "14. คุณรู้สึกว่าตัวตนแท้จริงของคุณคือแบบไหน — และฉันได้เห็นด้านนั้นหรือยัง?",
+    "15. คุณมองว่า ความสัมพันธ์ที่ดีต่อใจ ควรมีองค์ประกอบอะไรบ้าง?",
+    "16. คุณกลัวที่สุดว่าอะไรจะเกิดขึ้นกับความสัมพันธ์ของเรา?",
+    "17. เวลาคุณรู้สึกไม่มั่นคงในความรัก คุณอยากให้ฉันรับมือยังไง?",
+    "18. คุณเคยมีช่วงเวลาที่รู้สึกว่าฉันไม่เข้าใจคุณเลยไหม? ตอนนั้นคุณรู้สึกยังไง?",
+    "19. ถ้าเราทะเลาะกัน คุณอยากให้ฉันทำอะไรเพื่อให้คุณรู้ว่าฉันยังรักอยู่?",
+    "20. คุณให้อภัยตัวเองได้ง่ายกว่าการให้อภัยคนอื่นไหม?",
+    "21. คุณรู้สึกว่าความสัมพันธ์ครั้งนี้ต่างจากความรักในอดีตยังไง?",
+    "22. คุณคิดว่าความรักกับความผูกพันต่างกันไหม?",
+    "23. เวลาเราห่างกัน คุณอยากให้ฉันแสดงออกยังไงว่าฉันยังใส่ใจอยู่?",
+    "24. อะไรคือสิ่งที่คุณคิดว่าฉันยังไม่เข้าใจในตัวคุณดีพอ?",
+    "25. คุณคิดว่าความเข้าใจสำคัญกว่าความโรแมนติกไหม?"
+  ],
+  3: [
+    "26. คุณเคยกลัวไหมว่าเราจะไม่ไปถึงอนาคตที่หวังไว้ด้วยกัน?",
+    "27. เวลาคุณเศร้าหรือโดดเดี่ยว คุณอยากให้ฉันอยู่ข้าง ๆ แบบไหน?",
+    "28. คุณรู้สึกว่าเรายังเหลืออะไรที่ต้องเรียนรู้ซึ่งกันและกันอีกไหม?",
+    "29. ถ้ามีบางอย่างที่ฉันควรรู้เพื่อจะรักคุณให้ดีขึ้น มันคืออะไร?",
+    "30. คุณคิดว่าฉันทำให้คุณรู้สึกปลอดภัยทางใจแค่ไหน?",
+    "31. ถ้าวันหนึ่งเราต้องห่างกัน คุณอยากให้เรายังเชื่อในอะไรเกี่ยวกับกันและกัน?",
+    "32. คุณคิดว่าความเงียบในความสัมพันธ์ของเราหมายถึงอะไร?",
+    "33. คุณคิดว่าเราสองคนมีวิธีเยียวยากันยังไง?",
+    "34. ถ้าความสัมพันธ์คือกระจกสะท้อนตัวเรา คุณคิดว่าฉันสะท้อนส่วนไหนของคุณ?",
+    "35. คุณเคยกลัวจะเสียฉันไปไหม? แล้วตอนนั้นคิดอะไรอยู่?"
+  ],
+  4: [
+    "36. คุณคิดว่าเราทำให้กันเติบโตในเรื่องไหนบ้างตั้งแต่คบกัน?",
+    "37. ถ้าอีก 5 ปีเรายังอยู่ด้วยกัน คุณอยากให้เรายังเป็นคู่แบบไหน?",
+    "38. ถ้าเราต้องเจอช่วงเวลายาก ๆ ด้วยกัน คุณอยากให้เรารับมือยังไง?",
+    "39. คุณคิดว่า ความรักที่ยั่งยืน ต้องอาศัยอะไรเป็นพื้นฐานที่สุด?",
+    "40. ถ้าวันหนึ่งเรามองย้อนกลับไป คุณอยากให้ความสัมพันธ์นี้สอนเราว่าอะไร?",
+    "41. ถ้าความรักของเรามีชื่อเรื่องหนัง มันจะชื่อว่าอะไร?",
+    "42. คุณอยากสร้างความทรงจำแบบไหนกับฉันมากที่สุดในปีหน้า?",
+    "43. ถ้าเราจะสร้างบ้านหรือชีวิตร่วมกัน คุณอยากให้มันมีบรรยากาศแบบไหน?",
+    "44. คุณอยากให้เรายังคุยกันแบบไหนแม้ตอนแก่?",
+    "45. คุณอยากให้ลูก (ถ้ามี) รู้ว่าความรักของพ่อแม่เขาเป็นแบบไหน?"
+  ],
+  5: [
+    "46. คุณรู้สึกว่าความรักนี้ได้เปลี่ยนวิธีที่คุณมองชีวิตยังไง?",
+    "47. ถ้าฉันต้องผ่านช่วงแย่ที่สุดของชีวิต คุณอยากอยู่ข้างฉันแบบไหน?",
+    "48. มีสิ่งใดที่คุณไม่เคยพูดกับใครแต่รู้สึกว่าฉันอาจเข้าใจได้ไหม?",
+    "49. ถ้าความรักเป็นบทเรียน คุณคิดว่าบทเรียนของเราคืออะไร?",
+    "50. ถ้าเรามีเวลาเหลือด้วยกันอีกแค่วันเดียว คุณอยากใช้มันยังไง?"
+  ]
+};
+
+// รวมทุกระดับสำหรับสุ่มทั้งหมด
+const allQuestions = [].concat(...Object.values(questions));
+
+// --- ฟังก์ชันสุ่ม ---
+function getRandomQuestion(level) {
+  let qArray;
+  if(level === 0) {
+    qArray = allQuestions;
+  } else {
+    qArray = questions[level];
+  }
+  const q = qArray[Math.floor(Math.random()*qArray.length)];
+  document.getElementById("question").innerText = formatThaiText(q, 40);
+}
+
+// --- ฟังก์ชันจัดข้อความให้ไม่ยาวเกิน --- 
+function formatThaiText(text, maxChars=40){
+  const words = text.split(" "); // แยกคำ
+  let lines = [], currentLine="";
+  for(let w of words){
+    if((currentLine + " " + w).trim().length > maxChars){
+      lines.push(currentLine.trim());
+      currentLine = w;
+    } else {
+      currentLine += " "+w;
+    }
+  }
+  if(currentLine) lines.push(currentLine.trim());
+  return lines.join("\n");
+}
+
+// --- Event Listener ---
+document.getElementById("btnAll").onclick = ()=>getRandomQuestion(0);
+document.getElementById("btn1").onclick = ()=>getRandomQuestion(1);
+document.getElementById("btn2").onclick = ()=>getRandomQuestion(2);
+document.getElementById("btn3").onclick = ()=>getRandomQuestion(3);
+document.getElementById("btn4").onclick = ()=>getRandomQuestion(4);
+document.getElementById("btn5").onclick = ()=>getRandomQuestion(5);
+document.getElementById("btnReset").onclick = ()=>{document.getElementById("question").innerText="กดปุ่มเพื่อสุ่มคำถาม";};
+
+</script>
+</body>
+</html>
